@@ -9,7 +9,7 @@ echo "repo:   $ROOT"
 echo "python: $($PYTHON --version)"
 
 cd "$ROOT/reference"
-$PYTHON -m pip install -e . --quiet
+$PYTHON -m pip install -e '.[dev]' --quiet
 $PYTHON -m pytest -q
 $PYTHON -m veriindex.cli demo
 $PYTHON -m veriindex.cli evaluate --evidence-dir "$ROOT/report/evidence"

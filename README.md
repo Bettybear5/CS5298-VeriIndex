@@ -1,6 +1,6 @@
 # VeriIndex: A Verifiable Historical Event Indexer on Lyquor
 
-CS5298 final project. VeriIndex lets a consumer request a metric over a historical
+VeriIndex lets a consumer request a metric over a historical
 block range (for example, the total deposited value of a contract), has multiple
 Lyquor nodes independently recompute the metric, and records a quorum-backed
 result hash on chain.
@@ -62,7 +62,7 @@ evaluation is reproducible on any machine with Python 3.11+.
 
 ```bash
 cd reference
-python3 -m pip install -e .
+python3 -m pip install -e '.[dev]'
 python3 -m pytest -q
 python3 -m veriindex.cli demo
 ```
@@ -132,9 +132,8 @@ contracts/          Solidity event source, registry, tests, deploy script
 reference/          Runnable Python reference indexer, quorum, CLI, tests
 lyquid/             Lyquid crate for LDK 0.8.4 (oracle two-phase + registry)
 scripts/            Reproduce, demo, deploy helpers
-docs/               Scope, architecture, evaluation plan, report outline
-report/             Report draft and evidence placeholders
-demo/               Demo script and recording checklist
+docs/               Scope, architecture, evaluation plan
+report/evidence/    Evaluation evidence
 ```
 
 ## Evaluation
@@ -147,19 +146,6 @@ checks:
 - tamper detection with one lying node;
 - quorum behavior when no majority exists;
 - end-to-end demo with stable output.
-
-## Single-person group
-
-The course handout requires a three-student team unless the instructor approves
-an exception. **Obtain written approval before submission** and keep the approval
-with the project records. The report's contribution section must state that the
-project is solo and cite the approval date.
-
-## AI use
-
-AI tools used during development must be listed in `docs/ai-use-log.md` and in
-the report's AI Use Statement, including the task supported and how the output
-was reviewed. Do not submit unreviewed generated code or claims.
 
 ## License
 
