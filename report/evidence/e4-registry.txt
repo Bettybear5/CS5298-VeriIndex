@@ -1,0 +1,80 @@
+E4 on-chain registry (real local anvil deployment)
+
+Captured: 2026-12-02T13:24Z (local anvil, chain 31337)
+Foundry:  forge 1.10.1
+Command:  anvil --port 8545 ; forge script script/Deploy.s.sol --broadcast
+
+Toolchain note
+--------------
+Foundry was not present on the host before this run. It was installed via
+`foundryup` (v1.10.1) and `forge-std` (v1.17.0) was installed with
+`forge install foundry-rs/forge-std`.
+
+Contract tests (`forge test -vv`)
+---------------------------------
+Compiling 23 files with Solc 0.8.24
+Compiler run successful!
+
+EventSource.t.sol: 4 passed
+  testDepositEmits
+  testRecordSwapEmits
+  testSameTokenReverts
+  testZeroDepositReverts
+
+ResultRegistry.t.sol: 7 passed
+  testEmptyHashReverts
+  testInvalidRangeReverts
+  testMissingResultReverts
+  testOwnerCanRevoke
+  testResubmitUpdatesAndEmits
+  testSubmitAndRead
+  testUnauthorizedReverts
+
+Total: 11 tests passed, 0 failed, 0 skipped.
+
+Deployment (anvil, chain 31337)
+-------------------------------
+EventSource    0x5FbDB2315678afecb367f032d93F642f64180aa3
+ResultRegistry 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+Deploy tx:     see contracts/broadcast/Deploy.s.sol/31337/run-latest.json
+
+Submit and read
+---------------
+metricId  = keccak256("deposit_total")
+          = 0x1e40a98fe9382f1f8418a2e5d343e6a2d0e0056ad0dbddc1718ed2e5b19f6346
+resultHash = 0x5105d284ff7de6b8fc177447a27366c5af8d170bf12a8560a357bfa3468b7c0b
+range      = 5000000..5010000
+quorum     = 2
+
+submit tx = 0x1bb7a0b2f1973943d7a62664a82e2adcb4b80581380b8d68d41f78bcbf7765ad
+
+getResult returns:
+  resultHash = 0x5105d284ff7de6b8fc177447a27366c5af8d170bf12a8560a357bfa3468b7c0b
+  metricId   = 0x1e40a98fe9382f1f8418a2e5d343e6a2d0e0056ad0dbddc1718ed2e5b19f6346
+  fromBlock  = 5000000
+  toBlock    = 5010000
+  quorum     = 2
+  timestamp  = 1796217889
+  submitter  = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+  exists     = true
+
+Unauthorized submit
+-------------------
+A non-authorized key attempted submitResult and the call reverted:
+  execution reverted: NOT_AUTHORIZED
+(No state change and no transaction mined.)
+
+Re-submission update rule
+-------------------------
+Second submit with resultHash 0x1111...1111 and quorum 3:
+  update tx = 0x5b8dd2e755383a8ce1ed8e613cc826794934bb7f62bd389c2fa00903aef038d9
+getResult afterwards:
+  resultHash = 0x1111111111111111111111111111111111111111111111111111111111111111
+  quorum     = 3
+  timestamp  = 1796217890
+
+Conclusion
+----------
+E4 passes on a real local EVM: deploy, submit, read, unauthorized revert, and
+documented overwrite behavior all match the contract tests. The same contracts
+were not broadcast to Sepolia, so no Sepolia addresses are claimed here.

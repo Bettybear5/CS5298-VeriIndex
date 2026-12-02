@@ -89,8 +89,12 @@ The contracts are written for Solidity 0.8.24 and Foundry. If Foundry is not
 installed, the reference tests still run; contract compilation is a separate
 step.
 
+`contracts/lib/` is git-ignored, so install the test dependency once before
+running `forge test` from a fresh checkout:
+
 ```bash
 cd contracts
+forge install foundry-rs/forge-std
 forge test
 forge script script/Deploy.s.sol --rpc-url "$SEPOLIA_RPC_URL" --broadcast
 ```
