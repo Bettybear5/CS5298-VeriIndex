@@ -25,7 +25,9 @@ cd ldk
 ## 2. Put the VeriIndex crate into the LDK checkout
 
 ```bash
-cp -r /home/bettybear5/CS5298-VeriIndex/lyquid ./veriindex
+# Point REPO at your local VeriIndex checkout
+REPO=/path/to/CS5298-VeriIndex
+cp -r "$REPO/lyquid" ./veriindex
 ```
 
 The crate has its own `[workspace]`, so it does not need to be added to the
