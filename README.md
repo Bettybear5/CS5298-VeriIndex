@@ -8,10 +8,11 @@ result hash on chain.
 > **Status.** This repository contains a runnable offline reference
 > implementation, the Sepolia-facing Solidity contracts, and a Lyquid crate
 > targeting the official LDK 0.8.4. The reference implementation is what the
-> tests and the reproducibility script execute. A single-node Lyquid devnet run
-> verifies the direct registry path (`index_local -> submit_result ->
-> get_result`); the oracle two-phase update path is implemented but not validated
-> on a single-node committee. See `lyquid/README.md` and
+> tests and the reproducibility script execute. On a local 4-node Docker devnet
+> the full oracle two-phase path (`propose -> aggregate -> certify -> update`)
+> completes with a 3-of-4 quorum and writes a result whose hash matches the
+> single-node direct path. See `lyquid/README.md`,
+> `report/evidence/lyquid-oracle-multinode.json`, and
 > `report/evidence/lyquid-run-direct.json`.
 
 ## Why this project

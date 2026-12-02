@@ -146,8 +146,8 @@ four nodes (replace the URL with your own Sepolia RPC if needed):
 PK=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 for WS in ws://127.0.0.1:10087/ws ws://127.0.0.1:11087/ws \
           ws://127.0.0.1:12087/ws ws://127.0.0.1:13087/ws; do
-  cast send --private-key "$PK" --rpc-url "$WS" \
-    "$LYQUID_CONTRACT" "set_rpc_url(string)" \
+  cast call --rpc-url "$WS" \
+    "$LYQUID_CONTRACT" "set_rpc_url(string) returns (bool)" \
     "https://ethereum-sepolia-rpc.publicnode.com"
 done
 ```
@@ -155,8 +155,8 @@ done
 Set the quorum threshold on the node that will trigger aggregation:
 
 ```bash
-cast send --private-key "$PK" --rpc-url ws://127.0.0.1:10087/ws \
-  "$LYQUID_CONTRACT" "set_min_proposals(uint16)" 3
+cast call --rpc-url ws://127.0.0.1:10087/ws \
+  "$LYQUID_CONTRACT" "set_min_proposals(uint16) returns (bool)" 3
 ```
 
 ## 7. Run one indexing round
@@ -165,16 +165,18 @@ Use the Sepolia address of `EventSource` and a block range that contains
 events:
 
 ```bash
-cast send --private-key "$PK" --rpc-url ws://127.0.0.1:10087/ws \
-  "$LYQUID_CONTRACT" "report_result(string,string,uint64,uint64)" \
+cast call --rpc-timeout 60 --rpc-url ws://127.0.0.1:10087/ws \
+  "$LYQUID_CONTRACT" "trigger_report_result(string,string,uint64,uint64) returns (bool)" \
   "0xAbC0000000000000000000000000000000000001" \
   "deposit_total" 5000000 5010000
 ```
 
-This node starts the oracle proposal flow. Each committee member runs
-`propose`, fetches logs from its configured RPC, computes the canonical result,
-and returns a proposal. The aggregate step requires three matching hashes and
-writes a certified result.
+This schedules `report_result` asynchronously on the calling node with
+`TriggerMode::Once(0)`. That node then starts the oracle proposal flow. Each
+committee member runs `propose`, fetches logs from its configured RPC, computes
+the canonical result, and returns a proposal. The aggregate step requires three
+matching hashes, after which the certified `update` is sequenced. Poll
+`has_result` (step 8) until it returns `true`.
 
 ## 8. Read the result
 

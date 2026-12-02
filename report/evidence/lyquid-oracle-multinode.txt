@@ -1,0 +1,59 @@
+E oracle two-phase on a 4-node Docker devnet (real captured run)
+
+Devnet: local LDK 0.8.4 Docker multi topology (anvil + 4 nodes + registry)
+Lyquid: Lyquid-ss7x5edzcxjszfykf3edlyl44etxn256htzqa
+Contract: 0x4826533b4897376654bb4d4ad88b7fafd0c98528
+Committee: 4 nodes, threshold 3 (3-of-4)
+Query: Sepolia WETH9 0xfff9976782d46cc05630d1f6ebab18b2324d6b14
+       metric=deposit_total range=12212875..12212975
+
+Per-node index_local (three distinct public RPCs):
+  Node-ve3... publicnode  -> hash 0x2d463896...011 event_count 44
+  Node-j3f... tenderly    -> hash 0x2d463896...011 event_count 44
+  Node-2fol.. thirdweb    -> hash 0x2d463896...011 event_count 44
+  Node-oq2... publicnode  -> hash 0x2d463896...011 event_count 44
+
+Proposer (node1) log: propose -> validate -> update
+-------------------------------------------------
+trigger_run{lyquid_id=Lyquid-ss7x...}:guest_call{group=main method=report_result}
+  upc_call{endpoint=oracle::two_phase::veriindex_oracle::propose ...}
+  lyquor_upc: received UPC response method=propose status=Ok output_present=true   (x4)
+
+trigger_run{... method=report_result}
+  upc_call{endpoint=oracle::single_phase::veriindex_oracle::two_phase::validate ...}
+  lyquor_upc: received UPC response method=validate status=Ok output_present=true  (x4)
+
+trigger_run{...}: lyquor_hosting::trigger: trigger execution completed group=main method=report_result
+
+sequenced_item{... chain_pos=(block=59, log=0) execution_id=33}:
+  guest_call{group=oracle::certified::veriindex_oracle::two_phase method=update}
+  lyquor_hosting::process: sequenced execution committed version=LyquidNumber(image=1, var=4) chain_pos=(block=59, log=0)
+
+Peer (node2) log confirms it received the proposal and validate UPCs and
+committed the same update at block 59.
+
+Result read from all four nodes (identical):
+-------------------------------------------------
+{
+  "result_hash": "0x2d463896132e0b66b993824f73a6c6c55cd53067750fe3bb4f00d8cace589011",
+  "contract": "0xfff9976782d46cc05630d1f6ebab18b2324d6b14",
+  "metric": "deposit_total",
+  "from_block": 12212875,
+  "to_block": 12212975,
+  "event_count": 44,
+  "value": "69023557792913378",
+  "quorum": 3,
+  "timestamp": 59,
+  "signers": [
+    "Node-2folhfgf4kuyfdenaq3l4dnamv7yxrnqq3zbp64thfa5esqgxhv6wzqa",
+    "Node-j3fcdy5twah7csa6pr4jhgxcvszycxdms2hsen5m7lrvtezqlv52cqaa",
+    "Node-ve3tav5jw5ico7or34gcb6ni7rtmd35uokriuijygabd3tsltd7fj6ia"
+  ]
+}
+
+Conclusion
+----------
+The two-phase oracle path (propose -> aggregate -> certify -> update) completes
+on a 4-node committee, produces a 3-of-4 quorum, and writes a result whose hash
+matches the single-node direct-path evidence. This supersedes the earlier
+single-node limitation.

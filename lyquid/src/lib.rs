@@ -138,6 +138,7 @@ fn propose(
     metric: String,
     from_block: u64,
     to_block: u64,
+    _threshold: u16,
     _target: OracleTarget,
 ) -> LyquidResult<Proposal> {
     let configured = (*ctx.instance.rpc_url.read()).clone();
@@ -311,9 +312,8 @@ fn submit_result(
     Ok(true)
 }
 
-/// Schedule `report_result` after the current network slot commits.
-/// `TriggerMode::Commit` is only valid from network functions.
-#[method::network(export = eth)]
+/// Schedule `report_result` asynchronously on the node that receives this call.
+#[method::instance(export = eth)]
 fn trigger_report_result(
     ctx: &mut _,
     contract: String,
@@ -329,7 +329,7 @@ fn trigger_report_result(
             from_block: u64,
             to_block: u64
         ),
-        TriggerMode::Commit
+        TriggerMode::Once(0)
     );
     Ok(true)
 }

@@ -8,3 +8,5 @@
 - `e6-user-study.md`: three external users, task times, feedback (pending).
 - `evaluation.json`: machine-readable output of `veriindex evaluate`.
 - `lyquid-run-direct.json`: GitHub Actions single-node devnet run (direct path).
+- `lyquid-oracle-multinode.json`: 4-node Docker devnet, full oracle two-phase path with 3-of-4 quorum.
+- `lyquid-oracle-multinode.txt`: captured propose -> validate -> update log excerpts.

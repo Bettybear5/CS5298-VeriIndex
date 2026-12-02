@@ -1,0 +1,65 @@
+{
+  "source": "local 4-node Lyquor Docker devnet (LDK 0.8.4)",
+  "workflow": "propose -> aggregate -> certify -> update (two-phase oracle)",
+  "lyquid_id": "Lyquid-ss7x5edzcxjszfykf3edlyl44etxn256htzqa",
+  "contract": "0x4826533b4897376654bb4d4ad88b7fafd0c98528",
+  "oracle_target": "0x8a945cf07b9d6e27f0055ddf0A6Bc6BB0F8b91f5",
+  "committee_size": 4,
+  "threshold": 3,
+  "committee": [
+    "Node-ve3tav5jw5ico7or34gcb6ni7rtmd35uokriuijygabd3tsltd7fj6ia",
+    "Node-j3fcdy5twah7csa6pr4jhgxcvszycxdms2hsen5m7lrvtezqlv52cqaa",
+    "Node-2folhfgf4kuyfdenaq3l4dnamv7yxrnqq3zbp64thfa5esqgxhv6wzqa",
+    "Node-oq2lcra5u4ksufzsv2ciqbl56dkp5c653ikzkx3lh62tai566d7dseia"
+  ],
+  "rpc_per_node": {
+    "Node-ve3tav5jw5ico7or34gcb6ni7rtmd35uokriuijygabd3tsltd7fj6ia": "https://ethereum-sepolia-rpc.publicnode.com",
+    "Node-j3fcdy5twah7csa6pr4jhgxcvszycxdms2hsen5m7lrvtezqlv52cqaa": "https://sepolia.gateway.tenderly.co",
+    "Node-2folhfgf4kuyfdenaq3l4dnamv7yxrnqq3zbp64thfa5esqgxhv6wzqa": "https://sepolia.rpc.thirdweb.com",
+    "Node-oq2lcra5u4ksufzsv2ciqbl56dkp5c653ikzkx3lh62tai566d7dseia": "https://ethereum-sepolia-rpc.publicnode.com"
+  },
+  "request": {
+    "contract": "0xfff9976782d46cc05630d1f6ebab18b2324d6b14",
+    "contract_name": "Sepolia WETH9",
+    "metric": "deposit_total",
+    "from_block": 12212875,
+    "to_block": 12212975,
+    "invoked_with": "trigger_report_result(contract, metric, from, to)"
+  },
+  "per_node_index_local": {
+    "result_hash": "0x2d463896132e0b66b993824f73a6c6c55cd53067750fe3bb4f00d8cace589011",
+    "event_count": 44,
+    "value": "69023557792913378",
+    "note": "all four nodes returned the same canonical hash over three distinct public RPCs"
+  },
+  "oracle_phases": {
+    "propose": "4/4 committee nodes responded status=Ok",
+    "validate": "4/4 validate UPC responses status=Ok, threshold reached",
+    "update": "oracle::certified::veriindex_oracle::two_phase method=update sequenced at block 59 and committed on all nodes"
+  },
+  "result": {
+    "result_hash": "0x2d463896132e0b66b993824f73a6c6c55cd53067750fe3bb4f00d8cace589011",
+    "contract": "0xfff9976782d46cc05630d1f6eebab18b2324d6b14",
+    "metric": "deposit_total",
+    "from_block": 12212875,
+    "to_block": 12212975,
+    "event_count": 44,
+    "value": "69023557792913378",
+    "quorum": 3,
+    "timestamp": 59,
+    "signers": [
+      "Node-2folhfgf4kuyfdenaq3l4dnamv7yxrnqq3zbp64thfa5esqgxhv6wzqa",
+      "Node-j3fcdy5twah7csa6pr4jhgxcvszycxdms2hsen5m7lrvtezqlv52cqaa",
+      "Node-ve3tav5jw5ico7or34gcb6ni7rtmd35uokriuijygabd3tsltd7fj6ia"
+    ]
+  },
+  "verification": {
+    "has_result_on_all_four_nodes": true,
+    "get_result_identical_on_all_four_nodes": true,
+    "matches_single_node_direct_hash": "0x2d463896132e0b66b993824f73a6c6c55cd53067750fe3bb4f00d8cace589011"
+  },
+  "notes": [
+    "The multi-node path required two code fixes: schedule report_result from an instance trigger with TriggerMode::Once(0) rather than a network Commit trigger, and decode the oracle init with a threshold field in propose so the parameter layout matches.",
+    "Nodes 2-4 submitter keys are not Anvil-funded by default; they were funded from Anvil account 0 before oracle proposals could be sequenced."
+  ]
+}
